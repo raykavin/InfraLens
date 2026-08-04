@@ -1,0 +1,78 @@
+# --- Go ---
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.coverprofile
+*.pprof
+__debug_bin*
+go.work
+go.work.sum
+vendor/
+
+# --- Node / Frontend ---
+node_modules/
+.pnpm-store/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+
+# --- Build output ---
+bin/
+build/
+out/
+
+# --- Environment ---
+.env
+.env.*
+# make dev-local: generated config, master key and local database
+.dev/
+!.env.example
+
+# --- Config (real values; keep only *.example.yml versioned) ---
+**/configs/*.yml
+!**/configs/*.example.yml
+
+# --- AI agents (personal files; versioned templates use *.example.*) ---
+CLAUDE.local.md
+.claude/settings.local.json
+
+# --- Logs / temp ---
+*.log
+logs/
+*.tmp
+*.temp
+tmp/
+temp/
+
+# --- Profiling ---
+cpu.prof
+mem.prof
+*.trace
+
+# --- Docker ---
+.docker/
+docker-data/
+
+# --- IDEs ---
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+.DS_Store?
+Thumbs.db
+desktop.ini
+
+# Docker Compose secrets (master key)
+deploy/secrets/
+
+# the data of the containers (deploy/docker); their .env are ignored above
+/deploy/docker/services/*/data/*
+!/deploy/docker/services/*/data/.gitkeep
