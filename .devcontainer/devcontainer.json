@@ -1,0 +1,90 @@
+{
+    "name": "Infra Lens DevContainer (Go + React)",
+    "workspaceFolder": "/workspaces",
+    "dockerComposeFile": [
+        "docker-compose.yml"
+    ],
+    "service": "workspace",
+    "remoteUser": "vscode",
+    // Personal values (Git identity, tokens, Go proxy, MCP credentials, the
+    // dev API origin) are loaded from .devcontainer/.env.local by
+    // docker-compose.yml (env_file). Do not declare them here: containerEnv
+    // overrides env_file.
+    "containerEnv": {
+        // Package manager for frontend/ (managed by init.sh): "pnpm" or "npm"
+        "PKG_MANAGER": "pnpm",
+        // Keeps ~/.claude.json (onboarding, trusted folders, MCP approvals)
+        // inside the persistent claude_code volume mounted at ~/.claude
+        "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+        // Optional AI tooling installed by .devcontainer/setup-ai.sh.
+        // Managed by init.sh; accepted values: "true" or "false"
+        "AI_INSTALL_CLAUDE": "true",
+        "AI_INSTALL_ECC": "true",
+        // Optional Claude Code add-ons, space-separated (managed by init.sh):
+        // ponytail grill-me caveman agent-browser find-skills
+        // web-design-guidelines anti-ui-slop ui-design image-to-ui ui-radar
+        // canvas-design seo-audit ai-seo
+        "AI_ADDONS": "ponytail grill-me caveman agent-browser find-skills web-design-guidelines anti-ui-slop ui-design image-to-ui ui-radar canvas-design seo-audit ai-seo"
+    },
+    "forwardPorts": [
+        3000,
+        8080
+    ],
+    "portsAttributes": {
+        "3000": {
+            "label": "Backend (Go API)",
+            "onAutoForward": "notify"
+        },
+        "8080": {
+            "label": "Frontend (Vite)",
+            "onAutoForward": "openBrowser",
+            "visibility": "public"
+        }
+    },
+    "postStartCommand": "sh ./.devcontainer/post-start.sh",
+    "postCreateCommand": "sh ./.devcontainer/post-create.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "anthropic.claude-code", // ai:claude-extension (managed by init.sh)
+                "golang.Go",
+                "liuchao.go-struct-tag",
+                "yokoe.vscode-postfix-go",
+                "neonxp.gotools",
+                "tooltitudeteam.tooltitude",
+                "dbaeumer.vscode-eslint",
+                "esbenp.prettier-vscode",
+                "dsznajder.es7-react-js-snippets",
+                "streetsidesoftware.code-spell-checker",
+                "streetsidesoftware.code-spell-checker-portuguese-brazilian",
+                "redhat.vscode-yaml",
+                "teddyandturtle.fish",
+                "usernamehw.errorlens",
+                "mhutchie.git-graph"
+            ],
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "fish",
+                "go.toolsManagement.checkForUpdates": "local",
+                "go.useLanguageServer": true,
+                "gopls": {
+                    "build.directoryFilters": [
+                        "-frontend"
+                    ]
+                },
+                "editor.formatOnSave": true,
+                "[typescript]": {
+                    "editor.defaultFormatter": "esbenp.prettier-vscode"
+                },
+                "[typescriptreact]": {
+                    "editor.defaultFormatter": "esbenp.prettier-vscode"
+                },
+                "[go]": {
+                    "editor.defaultFormatter": "golang.go"
+                },
+                "eslint.workingDirectories": [
+                    "frontend"
+                ]
+            }
+        }
+    }
+}
