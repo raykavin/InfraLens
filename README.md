@@ -1,8 +1,9 @@
 # InfraLens
 
-<p align="center">
-  <img src="docs/images/logo.svg" alt="InfraLens logo"/>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo.svg" alt="InfraLens logo" width="420">
+</picture>
 
 [Getting started](#getting-started) | [Screenshots](#screenshots) | [Server install](https://github.com/raykavin/InfraLens-deploy/blob/main/docker/README.md) | [API](https://github.com/raykavin/InfraLens-api) | [Web UI](https://github.com/raykavin/InfraLens-web)
 
