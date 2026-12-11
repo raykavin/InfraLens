@@ -1,12 +1,40 @@
 # InfraLens
 
-Agentless monitoring for Linux servers. InfraLens connects to each host over
-SSH and reads `/proc`, `df` and, when enabled, the Docker Engine API. It turns
-those readings into health states, alerts, incidents and notifications. You
-don't install anything on the monitored servers.
+<p align="center">
+  <img src="docs/images/logo.svg" alt="InfraLens logo"/>
+</p>
 
-![Overview](docs/screenshots/overview.png)
+[Getting started](#getting-started) | [Screenshots](#screenshots) | [Server install](https://github.com/raykavin/InfraLens-deploy/blob/main/docker/README.md) | [API](https://github.com/raykavin/InfraLens-api) | [Web UI](https://github.com/raykavin/InfraLens-web)
 
+[![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://github.com/raykavin/InfraLens-api/blob/main/go.mod)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://github.com/raykavin/InfraLens-web/blob/main/package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://github.com/raykavin/InfraLens-web/blob/main/package.json)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://github.com/raykavin/InfraLens-web/blob/main/package.json)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://github.com/raykavin/InfraLens-web/blob/main/package.json)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)](https://github.com/raykavin/InfraLens-api/tree/main/migrations)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://github.com/raykavin/InfraLens-deploy)
+[![SSH](https://img.shields.io/badge/SSH-agentless-4D4D4D?logo=openssh&logoColor=white)](https://github.com/raykavin/InfraLens-api/tree/main/internal/adapter/outbound/sshclient)
+[![OpenID Connect](https://img.shields.io/badge/SSO-OpenID_Connect-F78C40?logo=openid&logoColor=white)](https://github.com/raykavin/InfraLens-api/tree/main/internal/usecase/auth)
+
+Agentless monitoring for **Linux servers** over **SSH**. InfraLens connects to
+each host and reads `/proc`, `df` and, when enabled, the **Docker Engine API**.
+It turns those readings into health states, alerts, incidents and
+notifications. You don't install anything on the monitored servers.
+
+- a **Go API** with a built-in collector, alerts, incidents and a
+  notification pipeline (webhooks and browser push);
+- a **React web UI** with a NOC wall, 24-hour history and settings that
+  apply without a restart;
+- sign-in through your organization's **SSO** (OpenID Connect). All the
+  state lives in **PostgreSQL**.
+
+![Overview: servers, open alerts, containers, the servers that need attention and the resources under the most pressure](docs/screenshots/overview.png)
+
+> [!NOTE]
+> The application is only in Brazilian Portuguese for now: the web UI and its
+> messages have no English version yet.
+
+> [!TIP]
 > The screenshots show a demo fleet with mocked data: simulated SSH hosts
 > answered the real collector, and the API, database and UI were the
 > unchanged platform.
