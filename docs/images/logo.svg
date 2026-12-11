@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96" role="img" aria-label="Infra Lens">
-  <rect width="360" height="96" rx="14" fill="#0b1324"/>
-  <g transform="translate(22 18) scale(1.875)">
-    <circle cx="16" cy="16" r="10" fill="none" stroke="#7cff3b" stroke-width="2.5"/>
-    <polyline points="9,17 13,17 15,12.5 18,20.5 20,16 23,16" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 80" width="292" height="80" role="img" aria-label="Infra Lens">
+  <g transform="scale(2.5)">
+    <circle cx="16" cy="16" r="10" fill="none" stroke="#7cc24a" stroke-width="2.5"/>
+    <polyline points="9,17 13,17 15,12.5 18,20.5 20,16 23,16" fill="none" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
-  <text x="96" y="60" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="600" letter-spacing="-0.6" fill="#ffffff">Infra Lens</text>
+  <text x="84" y="53" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="40" font-weight="600" letter-spacing="-0.8" fill="#0f172a">Infra Lens</text>
 </svg>
