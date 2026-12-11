@@ -75,9 +75,8 @@ procedures that Claude should also pick up on its own belong in skills.
 
 ## MCP servers
 
-- No server is active by default. `.mcp.example.json` documents `gopls`,
-  GitHub and Context7; a developer enables them in `.mcp.json` or at local
-  scope (`README.md`, "MCP servers").
+- No server is active by default; a developer enables MCP servers in
+  `.mcp.json` or at local scope.
 - When `gopls` is available (pre-approved through `enabledMcpjsonServers`;
   it runs in `backend/`), prefer its tools for Go code intelligence before
   grepping: `go_workspace`, `go_search`, `go_file_context`,
