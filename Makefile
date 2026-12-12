@@ -89,7 +89,7 @@ front-build-image:
 
 .PHONY: docker-rebuild
 # Asks which images of deploy/docker to rebuild, then whether to recreate the
-# project installed in /var/containers/infra-lens (deploy/docker/README.md).
+# project installed in /var/containers/infra-lens (deploy/README.md).
 docker-rebuild:
 	@bash deploy/docker/rebuild.sh
 

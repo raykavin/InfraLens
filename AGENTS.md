@@ -91,7 +91,7 @@ enabled only by its user, in their own browser.
 | --- | --- |
 | `backend/` | Go module (`go.mod`; module path `my-app` in the raw template), `configs/*.example.yml`, `scripts/sh/`, production `Dockerfile` |
 | `frontend/` | Vite app (`package.json`, `src/`, `public/`, `index.html`), production `Dockerfile` |
-| `deploy/docker/` | Server install in the layout of `/var/containers` (compose with `postgres`, `api` and `web`, `build.sh`, `install.sh`, `rebuild.sh`, `services/<service>/.env.example`); see its `README.md` |
+| `deploy/docker/` | Server install in the layout of `/var/containers` (compose with `postgres`, `api` and `web`, `build.sh`, `install.sh`, `rebuild.sh`, `services/<service>/.env.example`); see `deploy/README.md` |
 | `.devcontainer/` | Dev container, lifecycle scripts, `.env.example` |
 | `.claude/` | Rules, references, skills, commands, subagents, hooks and settings for AI agents |
 | `Makefile` | Task entry point for both sides |
@@ -254,7 +254,7 @@ manager whose lockfile exists in `frontend/`.
 | Both sides | `make dev` (API + Vite), `make lint`, `make test` |
 | Local run without setup | `make dev-local` (API + Vite with no SSO; `.dev/` keeps the generated config, master key and, without a reachable PostgreSQL, a local cluster) |
 | Production images / push | `make back-build` · `make back-deploy` · `make front-build-image` (need Docker, i.e. run on the host) |
-| Server install (`/var/containers/infra-lens`) | `deploy/docker/build.sh` · `deploy/docker/install.sh` · `make docker-rebuild` (on the host; `deploy/docker/README.md`) |
+| Server install (`/var/containers/infra-lens`) | `deploy/docker/build.sh` · `deploy/docker/install.sh` · `make docker-rebuild` (on the host; `deploy/README.md`) |
 | Repair AI tooling | `make ai-setup` |
 
 ## Conventions

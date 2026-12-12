@@ -5,7 +5,7 @@
   <img src="docs/images/logo.svg" alt="InfraLens logo" width="420">
 </picture>
 
-[Getting started](#getting-started) | [Screenshots](#screenshots) | [Server install](https://github.com/raykavin/InfraLens-deploy/blob/main/docker/README.md) | [API](https://github.com/raykavin/InfraLens-api) | [Web UI](https://github.com/raykavin/InfraLens-web)
+[Getting started](#getting-started) | [Screenshots](#screenshots) | [Server install](https://github.com/raykavin/InfraLens-deploy#readme) | [API](https://github.com/raykavin/InfraLens-api) | [Web UI](https://github.com/raykavin/InfraLens-web)
 
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://github.com/raykavin/InfraLens-api/blob/main/go.mod)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://github.com/raykavin/InfraLens-web/blob/main/package.json)
@@ -106,7 +106,7 @@ Common tasks:
 | Swagger docs | `make back-swagger` |
 
 To install InfraLens on a server, see
-[`deploy/docker/README.md`](https://github.com/raykavin/InfraLens-deploy/blob/main/docker/README.md).
+[`deploy/README.md`](https://github.com/raykavin/InfraLens-deploy#readme).
 
 ## Screenshots
 
