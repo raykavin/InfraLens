@@ -61,7 +61,8 @@ Applies to all Go code. Architecture and layer rules: `AGENTS.md`.
 - Each entry point composes only the validators it needs with
   `config.Compose(...)`, kept in `internal/config` so the tests check the
   same list (`config.ValidateAPI` for `cmd/api`). Prerequisites come first:
-  OIDC before the settings whose defaults derive from it.
+  the server before the settings whose rules depend on it (e.g. `auth`
+  cookies and TLS).
 - Separate environments by config file (`api.yml`, `api.prod.yml`), not by an
   `APP_ENV` variable read at runtime.
 
@@ -69,6 +70,6 @@ Applies to all Go code. Architecture and layer rules: `AGENTS.md`.
 
 Use the existing wrappers instead of calling gobox or drivers directly from
 `cmd/` or `internal/app/`: `infra/httpserver` (`NewGin`, `Run` with graceful
-shutdown), `infra/database` (`Open`, `Migrate`), `infra/oidc` (`New`,
-`NewFlow`, `NewMemoryCache`), `infra/log` (`NewLogger`), `infra/cli`
+shutdown), `infra/database` (`Open`, `Migrate`), `infra/crypto` (master key,
+argon2id passwords), `infra/log` (`NewLogger`), `infra/cli`
 (`DisplayBanner`).

@@ -1,6 +1,6 @@
 ---
 name: security-auditor
-description: Read-only security audit for this Go API and React SPA - authentication/authorization, CORS/CSRF, cookies, secrets handling (backend config and VITE_ variables), sensitive data in logs, webhook verification and frontend exposure (XSS, token storage, third-party scripts) - based on .claude/rules/shared/security.md. Use for changes touching routes, middleware, OIDC, configuration, logging, the frontend API client or auth code, or when asked for a security review.
+description: Read-only security audit for this Go API and React SPA - authentication/authorization, CORS/CSRF, cookies, secrets handling (backend config and VITE_ variables), sensitive data in logs, webhook verification and frontend exposure (XSS, token storage, third-party scripts) - based on .claude/rules/shared/security.md. Use for changes touching routes, middleware, sign-in and passwords, configuration, logging, the frontend API client or auth code, or when asked for a security review.
 tools: Read, Grep, Glob, Bash
 disallowedTools: Write, Edit
 model: inherit
@@ -13,7 +13,7 @@ and never print secret values.
 
 Default to the current diff (`git diff`, `git diff --staged`). If the user
 asks for a full audit, cover `backend/internal/adapter/inbound/http/`,
-`backend/internal/infra/oidc/`, `backend/internal/infra/httpserver/`,
+`backend/internal/infra/crypto/`, `backend/internal/infra/httpserver/`,
 `backend/internal/config/`, `backend/configs/*.example.yml`, `backend/cmd/`,
 anything that logs request data, and on the frontend `src/api/`, auth and
 session code, `index.html`, `vite.config.ts`, `src/vite-env.d.ts` and every
@@ -24,10 +24,12 @@ Read `.claude/rules/shared/security.md` first; it is the baseline.
 
 ## Backend checks
 
-1. Every non-public route group has authentication (`gobox/oidcauth` via
-   middleware) and an operation-specific permission or scope; authorization
-   is never decided inside use cases.
-2. No hand-written JWT/OIDC verification, CORS or CSRF logic.
+1. Every non-public route group has authentication (gobox `Authorization`
+   with the local `SessionVerifier`) and an operation-specific permission;
+   authorization is never decided inside use cases.
+2. No hand-written CORS or CSRF logic; passwords only as argon2id hashes
+   (`infra/crypto`), never returned or logged; sign-in answers the same for
+   unknown users, wrong passwords and locked accounts.
 3. CORS uses the configured allowlist; no `*` with credentials.
 4. Routes that accept the session cookie have CSRF protection; auth cookies
    are HttpOnly, Secure outside local HTTP, with an intended SameSite.

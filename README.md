@@ -15,7 +15,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)](https://github.com/raykavin/InfraLens-api/tree/main/migrations)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://github.com/raykavin/InfraLens-deploy)
 [![SSH](https://img.shields.io/badge/SSH-agentless-4D4D4D?logo=openssh&logoColor=white)](https://github.com/raykavin/InfraLens-api/tree/main/internal/adapter/outbound/sshclient)
-[![OpenID Connect](https://img.shields.io/badge/SSO-OpenID_Connect-F78C40?logo=openid&logoColor=white)](https://github.com/raykavin/InfraLens-api/tree/main/internal/usecase/auth)
+[![Sign-in](https://img.shields.io/badge/Sign--in-local_accounts-F78C40)](https://github.com/raykavin/InfraLens-api/tree/main/internal/usecase/auth)
 
 Agentless monitoring for **Linux servers** over **SSH**. InfraLens connects to
 each host and reads `/proc`, `df` and, when enabled, the **Docker Engine API**.
@@ -26,8 +26,8 @@ notifications. You don't install anything on the monitored servers.
   notification pipeline (webhooks and browser push);
 - a **React web UI** with a NOC wall, 24-hour history and settings that
   apply without a restart;
-- sign-in through your organization's **SSO** (OpenID Connect). All the
-  state lives in **PostgreSQL**.
+- sign-in with **local accounts** (username and password), managed by the
+  administrators in the UI. All the state lives in **PostgreSQL**.
 
 ![Overview: servers, open alerts, containers, the servers that need attention and the resources under the most pressure](docs/screenshots/overview.png)
 
@@ -57,8 +57,11 @@ notifications. You don't install anything on the monitored servers.
   destination.
 - **Settings in the UI.** Collection and alert parameters are set globally
   or per server and apply without a restart. Every change is audited.
-- **SSO.** Sign-in uses OpenID Connect (BFF pattern: the browser only holds
-  an HttpOnly session cookie). Three built-in profiles cover every route.
+- **Local accounts.** Users sign in with a username and password (argon2id
+  hashes; repeated wrong passwords lock the account for a while); the
+  browser only holds an HttpOnly session cookie. Each account has one of
+  three built-in profiles, which cover every route. The first access creates
+  the administrator, who manages the other accounts in Acessos.
 - **SSH key management.** Generate, import, install and rotate keys. Private
   keys are encrypted with a master key and are never returned.
 
@@ -88,12 +91,12 @@ Open the repository in the dev container (VS Code, "Reopen in Container").
 It provides Go, Node.js and a PostgreSQL service. Then:
 
 ```sh
-make dev-local   # API + UI without SSO, local state in .dev/
+make dev-local   # API + UI, local state in .dev/
 ```
 
-The UI runs on <http://localhost:8080> and the API on port 3000. With no SSO
-configured, every visitor is signed in as the built-in administrator. Use
-that mode only for evaluation or for a single trusted operator.
+The UI runs on <http://localhost:8080> and the API on port 3000. The first
+access creates the administrator account: whoever opens the UI first
+chooses its username and password, so do it before others can reach it.
 
 Common tasks:
 
@@ -155,9 +158,8 @@ To install InfraLens on a server, see
 - Private keys, webhook secrets and push tokens are encrypted with a master
   key that comes from the environment or a secret file, never from the
   database or the repository.
-- Provider tokens never reach the browser or the logs. Sessions live in
-  PostgreSQL.
+- Passwords are stored only as argon2id hashes and never returned or
+  logged. Sessions live in PostgreSQL.
 - Outgoing webhook requests go through an SSRF-checked client: no
   redirects, and private networks only when you allow them explicitly.
-- The collector doesn't depend on a user session or on the SSO being
-  reachable.
+- The collector doesn't depend on a user session.

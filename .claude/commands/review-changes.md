@@ -24,7 +24,7 @@ Working tree (`git status --short`):
    exact scope. It covers Go and TypeScript/React.
 3. **Security review.** Also delegate to `security-auditor` when any changed
    file is under `backend/internal/adapter/inbound/http/`,
-   `backend/internal/infra/oidc/`, `backend/internal/infra/httpserver/`,
+   `backend/internal/infra/crypto/`, `backend/internal/infra/httpserver/`,
    `backend/internal/config/`, `backend/internal/userctx/`,
    `backend/configs/`, `frontend/src/api/`, an `auth` folder,
    `frontend/index.html` or an env file, or when the change touches logging
