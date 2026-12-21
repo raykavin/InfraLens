@@ -41,10 +41,12 @@ Patterns and code snippets: `.claude/docs/api-patterns.md`.
 
 ## Authentication and authorization
 
-- Every non-public route group: authentication middleware from
-  `gobox/httpserver/middlewares` backed by `gobox/oidcauth`, plus an
-  authorization middleware (`RequireRole`/`RequireAnyRole`) with a
-  permission specific to the operation, named `"resource:action"`.
+- Every non-public route group: the authentication middleware from
+  `gobox/httpserver/middlewares` (`Authorization`, backed by the local
+  `SessionVerifier`), plus an authorization middleware
+  (`RequireRole`/`RequireAnyRole`) with a permission specific to the
+  operation, named `"resource:action"`. Public routes are only sign-in, the
+  first access, logout and health.
 - Authorization is declared per route/group, never inside a use case.
 - Machine-to-machine clients: OAuth scope + authorized party (`azp`) checks.
 

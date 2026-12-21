@@ -21,25 +21,30 @@ Integration details: `.claude/docs/fullstack-integration.md`.
 
 ## Authentication
 
-- Always `gobox/oidcauth` (token verification, introspection, Authorization
-  Code + PKCE flow, sessions) against the configured OIDC provider. Never
-  implement JWT verification or introspection from scratch.
-- Browser login uses the backend BFF flow. infra-lens implements it in
-  `usecase/auth` + `handler/auth.go` on gobox primitives (`oidcauth.Flow`,
-  `Authorization` backed by `SessionVerifier`, `RequireRole`, `CSRF`):
-  single-use browser-bound state, PKCE, nonce, verified ID token, sessions
-  in PostgreSQL with the provider tokens encrypted, revalidation through the
-  refresh grant. gobox `NewAuth` is not used (no nonce or ID token
-  verification, roles frozen at login). The SPA never receives, decodes or
-  stores access, refresh or ID tokens (no `localStorage`, `sessionStorage`
-  or readable cookies for credentials); the HttpOnly session cookie is all
-  it has.
-- Exception only with an explicit decision: a standalone product without
-  federated SSO may use local JWT + RBAC.
-- infra-lens decision (2026-12-06): with no SSO configured (empty `oidc`
-  section) every visitor is the built-in default administrator
-  (`auth.OpenDefault`, `handler.DefaultSession`); a partly filled section is
-  a startup error. Don't grow this mode into passwords or local users.
+- infra-lens decision (2026-12-17): local accounts replace the SSO (the
+  template's default, `gobox/oidcauth`, is no longer used for sign-in).
+  Users sign in with a username and password in `usecase/auth` +
+  `handler/auth.go`, behind gobox's `Authorization` (backed by
+  `SessionVerifier`), `RequireRole`, `CSRF` and `RateLimitByIP`.
+- Passwords exist only as argon2id hashes (`infra/crypto.Argon2id`, PHC
+  format, constant-time verification); never store, return, log or put
+  them in an audit detail. A new password has at least 12 characters and is
+  not the username; changing or resetting it ends the account's other
+  sessions.
+- Sign-in answers the same for an unknown user, a wrong password and a
+  locked account (no username enumeration), and spends a hash verification
+  for unknown users too; wrong passwords in a row lock the account for a
+  while (`auth.max_failed_logins`, `auth.lockout_duration`).
+- Sessions are server-side (PostgreSQL) behind an opaque, HttpOnly session
+  cookie, with idle and absolute expiry; the SPA never handles credentials
+  beyond the sign-in form (no `localStorage`, `sessionStorage` or readable
+  cookies for them).
+- The first access (`POST /auth/setup`) makes its author the administrator
+  only while no account has a password, serialized by a database lock:
+  open the platform before anyone else can reach it. Administrators can't
+  disable or demote themselves, and the last enabled administrator stays.
+- Don't add self-registration, password e-mails or other accounts sources
+  without a recorded decision.
 
 ## Authorization
 

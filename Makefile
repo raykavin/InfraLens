@@ -20,7 +20,7 @@ help:
 	@echo "  front-build-image  Build production frontend image (frontend/Dockerfile)"
 	@echo "  docker-rebuild     Rebuild the compose images and recreate the install (deploy/docker/rebuild.sh)"
 	@echo "  dev                Run backend and frontend together"
-	@echo "  dev-local          Run both with no SSO and local state in .dev/ (set up on first run)"
+	@echo "  dev-local          Run both with local state in .dev/ (set up on first run)"
 	@echo "  test               Run all tests (backend + frontend)"
 	@echo "  lint               Run all linters (backend + frontend)"
 	@echo "  ai-setup           Install/repair optional AI tooling (inside the dev container)"
@@ -98,8 +98,8 @@ dev:
 	@$(MAKE) -j2 back-run front-dev
 
 .PHONY: dev-local
-# No SSO (everyone is the default administrator); config, master key and,
-# without a reachable PostgreSQL, a local cluster live in .dev/ (gitignored).
+# Config, master key and, without a reachable PostgreSQL, a local cluster
+# live in .dev/ (gitignored); the first access creates the administrator.
 dev-local:
 	@backend/scripts/sh/dev-local.sh
 

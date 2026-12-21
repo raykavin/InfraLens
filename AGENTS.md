@@ -18,15 +18,20 @@ acting.
 
 **Product: infra-lens.** This repository is the infra-lens platform: agentless
 monitoring of Linux servers over SSH (Go API with a built-in single-instance
-collector, React UI, PostgreSQL). Users sign in through the organization's
-SSO (OIDC, BFF pattern: the API runs the flow and keeps the tokens; the
-browser holds only an HttpOnly session cookie). SSO roles map to three
-built-in profiles in `internal/domain/access`; every route declares its
-`resource:action` permission. No local passwords or role management.
-Without an SSO configured (empty `oidc` section) every visitor is signed in
-as the built-in default administrator (`auth.OpenDefault`,
-`handler.DefaultSession`; the session says `sso: false`); a partly filled
-section is a startup error.
+collector, React UI, PostgreSQL). Users sign in with local accounts
+(decision of 2026-12-17, replacing the SSO): a username and a password kept
+only as an argon2id hash (`infra/crypto.Argon2id`), sign-in through
+`usecase/auth` (wrong passwords in a row lock the account for a while; one
+answer for unknown user, wrong password or locked account), server-side
+sessions in PostgreSQL behind an opaque HttpOnly cookie, idle and absolute
+expiry. Each account has one of the three built-in profiles in
+`internal/domain/access`, read at every request (a profile change or a
+disabled account applies at once); every route declares its
+`resource:action` permission. While no account has a password, the first
+access (`POST /auth/setup`) makes its author the administrator, once;
+administrators manage the accounts in Acessos (`usecase/user`: create,
+profile, reset password, disable; never their own profile or status, and
+never the last enabled administrator).
 Operational settings (`internal/domain/settings`, `usecase/settings`) are
 the config.yml defaults overridden globally in the UI and, for host alert
 thresholds, per server (precedence: file < global < server); consumers read
@@ -50,9 +55,9 @@ destination), never promising exactly once. Operating guide, methodology and lim
 private keys are never returned, logged or downloadable; temporary
 passwords/keys used for key installs live only in memory during the
 operation; the master key comes from env/secret file, never the database or
-repository; provider tokens never reach the browser or logs and sessions live
-in PostgreSQL; the collector never depends on a user session or on the SSO
-being reachable; nothing changes the remote SSH daemon configuration; Docker monitoring is
+repository; passwords are never stored, returned or logged (argon2id hashes
+only, never in a response) and sessions live in PostgreSQL; the collector
+never depends on a user session; nothing changes the remote SSH daemon configuration; Docker monitoring is
 observation only (never start/stop/exec/remove containers, read logs, env
 values or secrets, expose the Docker API or change groups/permissions) and
 Docker failures never affect host availability; webhook secrets and header
@@ -74,7 +79,7 @@ enabled only by its user, in their own browser.
   in `backend/migrations` applied at startup (a Postgres 18 service also
   runs next to the dev container) · `x/crypto/ssh` + `pkg/sftp` ·
   Viper YAML config (via `gobox/config`) · zerolog (via `gobox/logger`) ·
-  swaggo/swag · golangci-lint. (`gobox/oidcauth` is available but not used.)
+  swaggo/swag · golangci-lint. (`gobox/oidcauth` is used only for the claims type of the gobox authorization middleware.)
 - **Frontend:** React 19 · TypeScript 6 (`strict`) · Vite 8 with
   `@vitejs/plugin-react` · ESLint 9 flat config (typescript-eslint,
   react-hooks, react-refresh) · Tailwind CSS v4 + shadcn/ui
@@ -115,7 +120,7 @@ Paths are relative to `backend/`.
 | Inbound adapters | `internal/adapter/inbound/http/` | `handler/` (bind, validate, call one use case, map errors), `presentation/` (map results to responses), `route.go` (routes + middleware), `docs/` (generated Swagger). |
 | DTOs | `internal/dto/` | HTTP request/response structs with Gin `binding` tags. |
 | Outbound adapters | `internal/adapter/outbound/<tech>/` | Implement ports (e.g. `sqlite/`, `postgres/`); the only place with GORM queries, drivers and third-party clients. |
-| Infrastructure | `internal/infra/{httpserver,database,log,crypto,oidc,cli}` | Thin bootstrapping wrappers over gobox; `crypto` loads the master key. |
+| Infrastructure | `internal/infra/{httpserver,database,log,crypto,cli}` | Thin bootstrapping wrappers over gobox; `crypto` loads the master key and hashes passwords (argon2id). |
 | Config | `internal/config/` | Typed config, `Load(Options)`, per-entry-point `Compose(ValidateX...)`. |
 | Request context | `internal/userctx/` | The signed-in actor carried in `context.Context` (audit trail). |
 
@@ -138,7 +143,7 @@ Paths below are relative to `frontend/`. Features: `overview`, `servers`,
 `credentials`, `keys` (install/remove wizard and progress), `alerts`,
 `incidents`, `settings` (Configurações gerais: `SettingsForm` for global
 values and server exceptions, values in use, audit), `account` (Minha conta:
-SSO identity, preferences and push devices; `push.ts` drives the
+identity, own password change, preferences and push devices; `push.ts` drives the
 browser's opt-in through Firebase Cloud Messaging (the SDK only in the lazy
 `firebaseMessaging.ts`; the browser keeps its token's SHA-256, checked with
 Firebase once a day) and the service worker `public/sw.js`, which offers
@@ -148,7 +153,7 @@ system notification with the same actions; `/alerts?alerta=<id>` opens an
 alert's details), `notifications`
 (Notificações → Regras: list and `RuleFormDialog`; Entregas: history and
 `DeliveryDetailDialog`; Webhooks: list, form and test dialog), `access` (Acessos:
-profiles, permissions and SSO roles), `auth` (login page, `AuthGate`, `useSession`,
+users for administrators (`UsersSection`) and the profiles' permissions), `auth` (login page with the first access, `AuthGate`, `useSession`,
 `useCan`, `RequirePermission`, the sidebar user block), `platform`
 (Monitoramento, the NOC wall: by default one card per server, or a table
 with the same order and reasons (`NocServerTable`, preference
@@ -207,15 +212,24 @@ validated layout in `dashboardLayout.ts`.
   `.devcontainer/.env.local`) sets the API origin; empty means same origin,
   through the proxy. The backend's `cors.allowed_origins` lists the
   frontend origin for credentialed calls.
+- **Base path:** the SPA may be served at the site root or under a reverse
+  proxy's prefix: the `web` image's nginx turns `X-Forwarded-Prefix` into
+  the page's `<base href>`, the build uses relative URLs (`base: './'`),
+  and the router basename, API URLs, sign-in/out paths and the service
+  worker (its scope is the app's root) come from `src/lib/basePath.ts`.
+  Never hard-code a root-absolute URL outside the router
+  (`deploy/README.md`, "Under a path of another site").
 - **Contract:** routes under `/api/v1`; responses use the gobox envelope
   `{ success, message, data, errors }`; search and pagination through
   `POST /<resource>/search`. Swagger (`backend/internal/adapter/inbound/http/docs`)
   documents it, and the frontend types in `src/api/` and `src/features/`
   mirror it.
-- **Authentication:** BFF session (see "Product"). The SPA navigates to
-  `/api/v1/auth/login?redirect_uri=<path>`, reads `GET /api/v1/auth/session`
-  (user, profiles, permissions), signs out with `POST /api/v1/auth/logout`
-  and treats a 401 from any call as "session ended". It sends
+- **Authentication:** local accounts (see "Product"). The login page reads
+  `GET /api/v1/auth/setup` (the first access pending?), posts the username
+  and password to `POST /api/v1/auth/login` (or the administrator to
+  `POST /api/v1/auth/setup`), reads `GET /api/v1/auth/session` (user,
+  profile, permissions), signs out with `POST /api/v1/auth/logout` and
+  treats a 401 from any call as "session ended". It sends
   `credentials: 'include'` and echoes the `csrf_token` cookie in the
   `X-CSRF-Token` header on mutating requests (CSRF double submit).
   Rendering by permission (`useCan`) is UX only; the API enforces it.
@@ -252,7 +266,7 @@ manager whose lockfile exists in `frontend/`.
 | Frontend build | `make front-build` (`tsc -b && vite build` → `frontend/dist`) |
 | Frontend tests | `make front-test` (`$PKG_MANAGER run test`, Vitest + Testing Library, jsdom) |
 | Both sides | `make dev` (API + Vite), `make lint`, `make test` |
-| Local run without setup | `make dev-local` (API + Vite with no SSO; `.dev/` keeps the generated config, master key and, without a reachable PostgreSQL, a local cluster) |
+| Local run without setup | `make dev-local` (API + Vite; `.dev/` keeps the generated config, master key and, without a reachable PostgreSQL, a local cluster; the first access creates the administrator) |
 | Production images / push | `make back-build` · `make back-deploy` · `make front-build-image` (need Docker, i.e. run on the host) |
 | Server install (`/var/containers/infra-lens`) | `deploy/docker/build.sh` · `deploy/docker/install.sh` · `make docker-rebuild` (on the host; `deploy/README.md`) |
 | Repair AI tooling | `make ai-setup` |
@@ -284,10 +298,11 @@ manager whose lockfile exists in `frontend/`.
 - Every new setting: `mapstructure` field in `internal/config`, a
   `ValidateX` composed by the entry point, and an entry in
   `configs/*.example.yml`.
-- Authentication is the BFF session in `usecase/auth` on `gobox/oidcauth`
-  (`Flow`) and `gobox/httpserver/middlewares` (`Authorization` with
-  `SessionVerifier`, `RequireRole`, CORS, CSRF). Never reimplement them; a
-  new route gets `RequireRole` with its permission from `internal/domain/access`.
+- Authentication is the local session in `usecase/auth` behind
+  `gobox/httpserver/middlewares` (`Authorization` with `SessionVerifier`,
+  `RequireRole`, CORS, CSRF, `RateLimitByIP` on sign-in). Never reimplement
+  them; a new route gets `RequireRole` with its permission from
+  `internal/domain/access`.
 
 **Frontend**
 - TypeScript `strict`, no `any` without a comment explaining why; types for
