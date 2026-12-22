@@ -44,7 +44,8 @@ notifications. You don't install anything on the monitored servers.
 
 - **Agentless collection over SSH.** CPU, iowait, load, memory, swap,
   filesystems, inodes, disk I/O and network, without changing the remote
-  SSH daemon.
+  SSH daemon. A new connection per collection, or one persistent connection
+  per server for intervals down to 5 seconds.
 - **Health states, alerts and incidents.** Thresholds with hysteresis and
   confirmation. Incidents open after consecutive failures and close after
   confirmed recovery.

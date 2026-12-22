@@ -36,6 +36,16 @@ Operational settings (`internal/domain/settings`, `usecase/settings`) are
 the config.yml defaults overridden globally in the UI and, for host alert
 thresholds, per server (precedence: file < global < server); consumers read
 `port.Settings.Current()` at each use, so changes apply without a restart.
+Collections connect in one of two modes chosen there
+(`monitoring.persistent_connections`): a new SSH connection per collection
+(interval longer than the connect and command timeouts together), or one
+connection per server account kept open between collections and shared
+with the Docker collection (`adapter/outbound/sshclient/pool.go`; interval
+longer than the command timeout; checked every
+`monitoring.keepalive_interval`, renewed by a new login after
+`monitoring.connection_max_age`, replaced when the credential or trusted
+host key changes, closed when the mode is turned off). The host collection
+interval goes down to 5 s.
 The operations view of the platform itself (`GET /platform/status`,
 permission `platform:read`, operator and admin; `usecase/platform`, rules
 in `domain/platform`) judges the API, database, collectors, notification
@@ -52,7 +62,10 @@ dispatches them from an outbox written with each alert event and sends
 them at least once (retries with backoff and jitter, a storm guard per
 destination), never promising exactly once. Operating guide, methodology and limitations:
 `MANUAL.md`, section 15. Security invariants that every change must keep:
-private keys are never returned, logged or downloadable; temporary
+private keys are never returned, logged or downloadable; a decrypted
+credential is used only to log in, also with persistent connections (the
+pool keys connections by an HMAC under a per-process key and the
+connection drops the parsed key after the handshake); temporary
 passwords/keys used for key installs live only in memory during the
 operation; the master key comes from env/secret file, never the database or
 repository; passwords are never stored, returned or logged (argon2id hashes
@@ -142,7 +155,9 @@ Paths below are relative to `frontend/`. Features: `overview`, `servers`,
 `containers` (Docker list, server Docker tab, container detail),
 `credentials`, `keys` (install/remove wizard and progress), `alerts`,
 `incidents`, `settings` (Configurações gerais: `SettingsForm` for global
-values and server exceptions, values in use, audit), `account` (Minha conta:
+values and server exceptions, values in use, audit; a field with
+`showWhen` (the persistent connection's) is shown and saved only while
+the field it depends on has that value), `account` (Minha conta:
 identity, own password change, preferences and push devices; `push.ts` drives the
 browser's opt-in through Firebase Cloud Messaging (the SDK only in the lazy
 `firebaseMessaging.ts`; the browser keeps its token's SHA-256, checked with
